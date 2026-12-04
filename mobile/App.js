@@ -22,7 +22,7 @@ const colors = {
 }
 
 const metrics = [
-  { label: 'Showing Orders', count: '0', icon: ClipboardList },
+  { label: 'Showing Appointments', count: '0', icon: ClipboardList },
   { label: 'Active Clients', count: '0', icon: UsersRound },
   { label: 'Task Due', count: '0', icon: Bell },
   { label: 'New Leads', count: '0', icon: UserPlus },

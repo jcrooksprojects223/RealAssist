@@ -1,0 +1,501 @@
+.client-profile-main {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  color: #17201b;
+  background: #fcfaf5;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.client-profile-main,
+.client-profile-main * {
+  box-sizing: border-box;
+}
+
+.client-profile-content {
+  display: grid;
+  gap: 20px;
+  padding: 20px 28px 32px;
+}
+
+/* Bre's profile header card */
+.client-profile-header,
+.client-profile-panel {
+  min-width: 0;
+  border: 1px solid #eadfca;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.client-profile-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 0.95fr);
+  align-items: start;
+  gap: 4px 24px;
+  padding: 20px;
+}
+
+.client-profile-header > .client-profile-eyebrow,
+.client-profile-header > h1,
+.client-profile-header > .client-profile-contact,
+.client-profile-header > .client-profile-progress-track,
+.client-profile-header > .client-profile-progress-label {
+  grid-column: 1;
+}
+
+.client-profile-header > .client-profile-eyebrow {
+  margin: 0;
+  color: #8a6500;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.client-profile-header > h1 {
+  margin: 8px 0 0;
+  color: #022c22;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.client-profile-contact {
+  margin: 8px 0 0;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Bre's progress track */
+.client-profile-progress-track {
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  margin-top: 16px;
+  border-radius: 999px;
+  background: #f4f0e8;
+}
+
+.client-profile-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #064e3b;
+  transition: width 180ms ease;
+}
+
+.client-profile-progress-label {
+  margin: 6px 0 0;
+  color: #064e3b;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Bre's two-column action area */
+.client-profile-actions {
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.client-profile-status {
+  display: block;
+  min-width: 0;
+  grid-column: 1;
+  align-self: center;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.client-profile-status span {
+  display: none;
+}
+
+.client-profile-actions button,
+.client-profile-status input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #005a40;
+  border-radius: 12px;
+  color: #005a40;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.client-profile-status input {
+  border-color: #d1d5db;
+  color: #0f172a;
+}
+
+.client-profile-actions button {
+  cursor: pointer;
+}
+
+.client-profile-actions button:hover:not(:disabled),
+.client-profile-button-row button:hover {
+  background: #fffaf0;
+}
+
+.client-profile-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.client-profile-actions .client-profile-primary,
+.client-profile-button-row .client-profile-primary {
+  border-color: #064e3b;
+  color: #fff;
+  background: #064e3b;
+}
+
+.client-profile-actions .client-profile-primary:hover,
+.client-profile-button-row .client-profile-primary:hover {
+  background: #003f2c;
+}
+
+.client-profile-actions .client-profile-copy {
+  border-color: #d6a83e;
+  color: #8a6500;
+}
+
+/* Searchable tab dropdown */
+.client-profile-tab-picker {
+  position: relative;
+  z-index: 5;
+  min-width: 0;
+  border: 1px solid #eadfca;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.client-profile-tab-picker-button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: inherit;
+  color: #022c22;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: left;
+  cursor: pointer;
+}
+
+.client-profile-tab-picker-button:hover {
+  background: #fffaf0;
+}
+
+.client-profile-tab-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 10;
+  width: 100%;
+  max-height: 360px;
+  overflow: hidden;
+  border: 1px solid #eadfca;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(55, 45, 20, 0.15);
+}
+
+.client-profile-tab-menu > input {
+  display: block;
+  width: calc(100% - 24px);
+  min-height: 44px;
+  margin: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e1dacd;
+  border-radius: 12px;
+  color: #17201b;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.client-profile-tab-menu > input:focus,
+.client-profile-status input:focus,
+.client-profile-field input:focus,
+.client-profile-field textarea:focus {
+  outline: 2px solid #005a40;
+  outline-offset: 1px;
+}
+
+.client-profile-tab-options {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 0 8px 8px;
+}
+
+.client-profile-tab-options button {
+  width: 100%;
+  display: block;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  color: #022c22;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: left;
+  cursor: pointer;
+}
+
+.client-profile-tab-options button:hover {
+  background: #fffaf0;
+}
+
+.client-profile-tab-options button.active {
+  color: #fff;
+  background: #064e3b;
+}
+
+.client-profile-empty {
+  margin: 8px 12px;
+  color: #475569;
+  font-size: 14px;
+}
+
+/* Bre's white cards */
+.client-profile-panel {
+  padding: 20px;
+}
+
+.client-profile-panel h2 {
+  margin: 0 0 16px;
+  color: #022c22;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.client-profile-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.client-profile-card-value {
+  margin: 0;
+  color: #022c22;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.client-profile-detail {
+  margin: 8px 0 0;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Bre-style form boxes */
+.client-profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.client-profile-field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.client-profile-field input,
+.client-profile-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #e1dacd;
+  border-radius: 12px;
+  color: #17201b;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.client-profile-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.client-profile-file-picker {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px dashed rgba(214, 168, 62, 0.7);
+  border-radius: 16px;
+  color: #022c22;
+  background: #fffaf0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.client-profile-file-picker input {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+}
+
+.client-profile-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.client-profile-button-row button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #005a40;
+  border-radius: 12px;
+  color: #005a40;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.client-profile-button-row .client-profile-primary {
+  color: #fff;
+  background: #064e3b;
+}
+
+.client-profile-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.client-profile-info-grid article,
+.client-profile-saved-records article {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fffaf0;
+  overflow-wrap: anywhere;
+}
+
+.client-profile-info-grid h3 {
+  margin: 0 0 6px;
+  color: #022c22;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.client-profile-info-grid p,
+.client-profile-saved-records p {
+  margin: 4px 0;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.client-profile-saved-records {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.client-profile-notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  color: #064e3b;
+  background: #ecfdf5;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+@media (min-width: 1280px) {
+  .client-profile-overview {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .client-profile-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .client-profile-content {
+    padding: 16px;
+  }
+
+  .client-profile-header {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr);
+    gap: 4px 16px;
+  }
+}
+
+@media (max-width: 680px) {
+  .client-profile-content {
+    gap: 14px;
+    padding: 12px;
+  }
+
+  .client-profile-header {
+    display: block;
+    padding: 16px;
+  }
+
+  .client-profile-header > h1 {
+    font-size: 26px;
+  }
+
+  .client-profile-actions {
+    grid-template-columns: 1fr;
+    margin-top: 16px;
+  }
+
+  .client-profile-overview,
+  .client-profile-fields,
+  .client-profile-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .client-profile-panel {
+    padding: 16px;
+  }
+
+  .client-profile-button-row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

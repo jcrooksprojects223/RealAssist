@@ -7,16 +7,16 @@ function formatTime(time) {
   return `${hour % 12 || 12}:${minutes} ${hour >= 12 ? 'PM' : 'AM'}`
 }
 
-export default function ShowingOrdersPage({
+export default function UpcomingShowingsPage({
   clients,
-  showingOrders,
-  setShowingOrders,
+  upcomingShowings,
+  setUpcomingShowings,
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [showingSearch, setShowingSearch] = useState('')
 
   const searchText = showingSearch.trim().toLowerCase()
-  const filteredShowings = showingOrders.filter((order) =>
+  const filteredShowings = upcomingShowings.filter((order) =>
     [order.address, order.client, order.date, formatTime(order.time)]
       .join(' ')
       .toLowerCase()
@@ -36,15 +36,15 @@ export default function ShowingOrdersPage({
       notes: '',
     }
 
-    setShowingOrders((current) => [order, ...current])
+    setUpcomingShowings((current) => [order, ...current])
     event.currentTarget.reset()
   }
 
   return (
-    <section className="showing-orders-page">
-      <h1>Showings</h1>
+    <section className="upcoming-showings-page">
+      <h1>Upcoming Showings</h1>
 
-      <form className="showing-order-form" onSubmit={addOrder}>
+      <form className="upcoming-showings-form" onSubmit={addOrder}>
         <label>
           Property or Showing Title
           <input name="address" required />
@@ -83,7 +83,7 @@ export default function ShowingOrdersPage({
           aria-controls="saved-showings-panel"
           onClick={() => setDropdownOpen((open) => !open)}
         >
-          <span>Saved Showings ({showingOrders.length})</span>
+          <span>Saved Showings ({upcomingShowings.length})</span>
           <span aria-hidden="true">{dropdownOpen ? '▲' : '▼'}</span>
         </button>
 

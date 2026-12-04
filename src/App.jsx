@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
 import realassistlogo from './assets/real-assist-logo.png'
 import './App.css'
-import ShowingOrdersPage from './ShowingOrders'
+import UpcomingShowingsPage from './UpcomingShowings'
 import RealAssistOperatingSystem from "./RealAssistOperatingSystem";
 import { defaultDashboardWidgets } from "./DashboardWidgets"
+import AIQuickAssistant from './AIQuickAssistant'
+import ClientProfilePage from './ClientProfile'
 import {
   ClipboardList,
   UsersRound,
   Bell,
   UserPlus,
   MessageCircle,
+  BotIcon
 } from 'lucide-react'
 
 
@@ -28,7 +31,7 @@ function loadList(key) {
 
 // Show the user's at-a-glance Command Center. The lists and navigation callback
 // come from App, so the dashboard displays the same client, search, and event records.
-function DashboardPage({ clients, searches, events, showingOrders, onNavigate }) {
+function DashboardPage({ clients, searches, events, upcomingShowings, onNavigate }) {
   // Use YYYY-MM-DD strings so today's date can be compared with saved event dates.
   const today = new Date().toISOString().slice(0, 10)
 
@@ -47,7 +50,7 @@ function DashboardPage({ clients, searches, events, showingOrders, onNavigate })
 
   // Describe each dashboard tile: its title, count, destination page, and displayed letter.
   const metrics = [
-    { label: 'Showing Orders', count: showingOrders.length, page: 'showing-orders', icon: ClipboardList},
+    { label: 'Upcoming Showings', count: upcomingShowings.length, page: 'upcoming-showings', icon: ClipboardList},
     { label: 'Active Clients', count: clients.length, page: 'clients', icon: UsersRound  },
     { label: 'Task Due', count: searches.length, page: 'resources', icon: Bell },
     { label: 'New Leads', count: todayEvents.length, page: 'calendar', icon: UserPlus  },
@@ -162,7 +165,8 @@ const statusProgress = {
   Archived: 0,
 }
 
-function ClientsPage({ clients, setClients }) {
+function ClientsPage({ clients, setClients, onOpenProfile }) {
+  
   const blankClient = {
     name: '',
     phone: '',
@@ -174,42 +178,99 @@ function ClientsPage({ clients, setClients }) {
   const [statusFilter, setStatusFilter] = useState('All')
   const [openProfileId, setOpenProfileId] = useState(null)
 
-  function addClient(event) {
-    event.preventDefault()
-    if (!newClient.name.trim()) return
-
-    setClients((current) => [
-      {
-        ...newClient,
-        id: crypto.randomUUID(),
-        name: newClient.name.trim(),
-        nextFollowUp: '',
-        notes: [],
-        tasks: [],
-      },
-      ...current,
-    ])
-    setNewClient(blankClient)
+   function callClient(client) {
+  if (!client.phone) {
+    window.alert('This client has no phone number.')
+    return
   }
+
+  window.location.href = `tel:${client.phone}`
+
+}
+
+function smsClient(client) {
+  if (!client.phone) {
+    window.alert('This client has no phone number.')
+    return
+  }
+
+  const message = window.prompt('Text message')
+  if (!message?.trim()) return
+
+  const url = `sms:${client.phone}?body=${encodeURIComponent(message)}`
+  window.location.href = url
+}
+
+function emailClient(client) {
+  if (!client.email) {
+    window.alert('This client has no email address.')
+    return
+  }
+
+  const subject = window.prompt('Email subject', 'Message from Real Assist')
+  if (subject === null) return
+
+  const message = window.prompt('Email message')
+  if (!message?.trim()) return
+
+  const url =
+    `mailto:${client.email}` +
+    `?subject=${encodeURIComponent(subject)}` +
+    `&body=${encodeURIComponent(message)}`
+
+  window.location.href = url
+}
+
+  async function addClient(event) {
+  event.preventDefault()
+  if (!newClient.name.trim()) return
+
+  const response = await fetch('/api/clients', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ...newClient,
+      name: newClient.name.trim(),
+      nextFollowUp: null,
+      notes: [],
+      tasks: [],
+    }),
+  })
+
+  const result = await response.json()
+
+  if (!response.ok) {
+    window.alert(result.error)
+    return
+  }
+
+  setClients((current) => [result, ...current])
+  setNewClient(blankClient)
+}
 
   function updateClient(clientId, updates) {
     setClients((current) =>
-      current.map((client) =>
-        client.id === clientId ? { ...client, ...updates } : client
-      )
-    )
-  }
+    current.map((client) =>
+      client.id === clientId
+        ? { ...client, ...updates }
+        : client,
+    ),
+  )
+}
 
   function addEntry(client, field) {
-    const value = window.prompt(
-      field === 'notes' ? 'Add a note' : 'Add a task'
-    )
-    if (!value?.trim()) return
+    const label = field === 'notes' ? 'note' : 'task'
+  const value = window.prompt(`Add a ${label}`)
 
-    updateClient(client.id, {
-      [field]: [...(client[field] || []), value.trim()],
-    })
-  }
+  if (!value || !value.trim()) return
+
+  const entries = [
+    ...(Array.isArray(client[field]) ? client[field] : []),
+    value.trim(),
+  ]
+
+  updateClient(client.id, { [field]: entries })
+}
 
   const visibleClients = clients.filter((client) => {
     const status = client.status || 'New Lead'
@@ -326,17 +387,21 @@ function ClientsPage({ clients, setClients }) {
                 <button
                   className="primary"
                   type="button"
-                  onClick={() =>
-                    setOpenProfileId(
-                      openProfileId === client.id ? null : client.id
-                    )
-                  }
+                  onClick={() => onOpenProfile(client.id)}
                 >
                   {openProfileId === client.id ? 'Close Profile' : 'Open Profile'}
                 </button>
-                <a href={`sms:${client.phone || ''}`}>Message</a>
-                <a href={`tel:${client.phone || ''}`}>Call</a>
-                <a href={`mailto:${client.email || ''}`}>Email</a>
+                <button type="button" onClick={() => callClient(client)}>
+                  Call
+                </button>
+
+                <button type="button" onClick={() => emailClient(client)}>
+                  Email
+                </button>
+                <button type="button" onClick={() => smsClient(client)}>
+                  SMS
+                </button>
+
                 <button type="button" onClick={() => addEntry(client, 'notes')}>
                   Add Note
                 </button>
@@ -346,12 +411,12 @@ function ClientsPage({ clients, setClients }) {
               </div>
 
               <select
-                aria-label={`Update ${client.name} status`}
-                value={status}
-                onChange={(event) =>
-                  updateClient(client.id, { status: event.target.value })
-                }
-              >
+              aria-label={`Update ${client.name} status`}
+              value={status}
+              onChange={(event) =>
+                updateClient(client.id, { status: event.target.value })
+              }
+>
                 {clientStatuses.map((option) => (
                   <option key={option}>{option}</option>
                 ))}
@@ -536,7 +601,9 @@ function App() {
   // sidebarOpen controls the navigation panel; currentPage selects the main screen.
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [currentPage, setCurrentPage] = useState('dashboard')
+  const [AIQuickAssistantOpen, setAIQuickAssistantOpen] = useState(false)
   const [additionalToolsOpen, setAdditionalToolsOpen] = useState(true)
+  const [profileClientId, setProfileClientId] = useState(null)
   const [hiddenWidgets, setHiddenWidgets] = useState(() => {
   try {
     return JSON.parse(localStorage.getItem("realAssistHiddenWidgets")) || []
@@ -567,25 +634,40 @@ function resetWidgets() {
 }
 
   // Load each saved list once when the app starts so every screen shares the same records.
-  const [clients, setClients] = useState(() => loadList('ra_clients'))
+  const [clients, setClients] = useState([])
+  useEffect(() => {
+    fetch('/api/clients')
+      .then((response) => {
+        if (!response.ok) throw new Error('Could not load clients.')
+        return response.json()
+      })
+      .then(setClients)
+      .catch((error) => window.alert(error.message))
+  }, [])
+
   const [events, setEvents] = useState(() => loadList('ra_events'))
   const [searches, setSearches] = useState(() => loadList('ra_searches'))
-  const [showingOrders, setShowingOrders] = useState(() => loadList('ra_showing_orders'))
-
+  const [upcomingShowings, setUpcomingShowings] = useState(() => {
+    const saved = loadList('ra_upcoming_showings') 
+    return saved.length > 0 ? saved : loadList('ra_showing_orders') })
   // Keep browser storage synchronized whenever a list changes. This is local to this browser.
-  useEffect(() => localStorage.setItem('ra_clients', JSON.stringify(clients)), [clients])
   useEffect(() => localStorage.setItem('ra_events', JSON.stringify(events)), [events])
   useEffect(() => localStorage.setItem('ra_searches', JSON.stringify(searches)), [searches])
-  useEffect(() => localStorage.setItem('ra_showing_orders', JSON.stringify(showingOrders)), [showingOrders])
+  useEffect(() => localStorage.setItem('ra_upcoming_showings', JSON.stringify(upcomingShowings)), [upcomingShowings])
 
   // Each pair connects the sidebar's visible label to the page key used below.
   const navigation = [
     ['dashboard', 'Dashboard'],
     ['resources', 'Resource Brain'],
-    ['showing-orders', 'Showing Orders'],
+    ['upcoming-showings', 'Upcoming Showings'],
     ['calendar', 'Calendar'],
     ['clients', 'Clients'],
   ]
+  
+  const selectedProfileClient = clients.find(
+  (client) => client.id === profileClientId
+)
+
 
   return (
     // The sidebar, collapsed-state reopen button, and selected page share one layout.
@@ -607,7 +689,10 @@ function resetWidgets() {
               aria-current={currentPage === page ? 'page' : undefined}
               className={currentPage === page ? 'active' : ''}
               key={page}
-              onClick={() => setCurrentPage(page)}
+              onClick={() => {
+                setProfileClientId(null)
+                setCurrentPage(page)
+              }}
               type="button"
             >
               <span className="nav-mark" aria-hidden="true">{page === 'dashboard' ? '⌂' : page === 'resources' ? '⌕' : page === 'calendar' ? '▦' : '♙'}</span>
@@ -625,25 +710,45 @@ function resetWidgets() {
       )}
 
       <main className="page-content">
+        
         {/* Render exactly one screen while passing shared data and update functions to it. */}
-        {currentPage === 'resources' ? (
+        {selectedProfileClient ? (
+          <ClientProfilePage
+            client={selectedProfileClient}
+            onBack={() => setProfileClientId(null)}
+            onUpdateStatus={(status) => {
+              setClients((current) =>
+                current.map((client) =>
+                  client.id === selectedProfileClient.id
+                    ? { ...client, status }
+                    : client
+                )
+              )
+            }}
+          />
+        ): currentPage === 'resources' ? (
           <ResourcesPage onSaveSearch={(search) => setSearches((current) => [search, ...current])} />
-        ) : currentPage === 'showing-orders' ? (
-          <ShowingOrdersPage clients={clients} showingOrders={showingOrders} setShowingOrders={setShowingOrders} />
+        ) : currentPage === 'upcoming-showings' ? (
+          <UpcomingShowingsPage clients={clients} upcomingShowings={upcomingShowings} setUpcomingShowings={setUpcomingShowings} />
         ) : currentPage === 'calendar' ? (
           <CalendarPage events={events} setEvents={setEvents} />
         ) : currentPage === 'clients' ? (
-          <ClientsPage clients={clients} setClients={setClients} />
+          <ClientsPage clients={clients} setClients={setClients} onOpenProfile={setProfileClientId}/>
         ) : (
          <>
         <DashboardPage
               clients={clients}
               searches={searches}
               events={events}
-              showingOrders={showingOrders}
+              upcomingShowings={upcomingShowings}
               onNavigate={setCurrentPage}
             />
-
+            
+        <AIQuickAssistant
+          open={AIQuickAssistantOpen}
+          onClose={() => setAIQuickAssistantOpen(false)}
+          navigate={setCurrentPage}
+        />
             <RealAssistOperatingSystem navigate={setCurrentPage} />
             
           <section className="dashboard-widget-panel">
@@ -718,6 +823,21 @@ function resetWidgets() {
          </>
         )}
       </main>
+       <button
+        type="button"
+        className="floating-ai-assistant"
+        aria-label="Open AI Quick Assistant"
+        onClick={() => setAIQuickAssistantOpen(true)}
+      >
+        <BotIcon
+          aria-hidden="true"
+          size={26}
+          strokeWidth={2.2} />
+      </button>
+
+      <AIQuickAssistant
+        open={AIQuickAssistantOpen}
+        onClose={() => setAIQuickAssistantOpen(false)}/>
     </div>
   )
 }

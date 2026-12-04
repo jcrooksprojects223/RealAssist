@@ -8,4 +8,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   // Enable the React plugin for the application.
   plugins: [react()],
+  server: {
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
+  },
 })
