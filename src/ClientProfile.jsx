@@ -218,7 +218,9 @@ function InfoGrid({ items }) {
   )
 }
 
-export default function ClientProfilePage({ client, onUpdateStatus }) {
+export default function ClientProfilePage({ client,setClients,
+  onUpdateStatus,
+  onOpenGoals,}) {
   const [activeTab, setActiveTab] = useState('Overview')
   const [tabSearch, setTabSearch] = useState('')
   const [tabMenuOpen, setTabMenuOpen] = useState(false)
@@ -465,17 +467,18 @@ export default function ClientProfilePage({ client, onUpdateStatus }) {
             </ProfileCard>
 
             <ProfileCard title="Pipeline">
-              <p className="client-profile-detail">
-                Next follow-up: {display(client.nextFollowUp)}
-              </p>
-              <button
-                className="client-profile-primary"
-                type="button"
-                onClick={() => chooseTab('Progress')}
-              >
-                View Progress
-              </button>
-            </ProfileCard>
+            <p className="client-profile-detail">
+              Next follow-up: {display(client.nextFollowUp)}
+            </p>
+
+            <button
+              className="client-profile-primary"
+              type="button"
+              onClick={onOpenGoals}
+            >
+              Open Goals
+            </button>
+          </ProfileCard>
           </div>
         )}
 

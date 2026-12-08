@@ -6,6 +6,8 @@ import RealAssistOperatingSystem from "./RealAssistOperatingSystem";
 import { defaultDashboardWidgets } from "./DashboardWidgets"
 import AIQuickAssistant from './AIQuickAssistant'
 import ClientProfilePage from './ClientProfile'
+import GoalsAndPipeline from './GoalsAndPipeline'
+import PropertyMatch from './PropertyMatch'
 import {
   ClipboardList,
   UsersRound,
@@ -165,7 +167,7 @@ const statusProgress = {
   Archived: 0,
 }
 
-function ClientsPage({ clients, setClients, onOpenProfile }) {
+function ClientsPage({ clients, setClients, onOpenProfile, onOpenGoals }) {
   
   const blankClient = {
     name: '',
@@ -188,13 +190,13 @@ function ClientsPage({ clients, setClients, onOpenProfile }) {
 
 }
 
-function smsClient(client) {
+function MessageClient(client) {
   if (!client.phone) {
     window.alert('This client has no phone number.')
     return
   }
 
-  const message = window.prompt('Text message')
+  const message = window.prompt('Message')
   if (!message?.trim()) return
 
   const url = `sms:${client.phone}?body=${encodeURIComponent(message)}`
@@ -344,17 +346,25 @@ function emailClient(client) {
       <div className="client-board-panel">
         <h2>Client Filters</h2>
         <div className="client-filters">
-          {['All', ...clientStatuses, 'Open Goals + Pipeline'].map((filter) => (
-            <button
-              className={statusFilter === filter ? 'active' : ''}
-              key={filter}
-              onClick={() => setStatusFilter(filter)}
-              type="button"
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
+        {['All', ...clientStatuses].map((filter) => (
+          <button
+            className={statusFilter === filter ? 'active' : ''}
+            key={filter}
+            onClick={() => setStatusFilter(filter)}
+            type="button"
+          >
+            {filter}
+          </button>
+        ))}
+
+        <button
+          className="open-goals-button"
+          type="button"
+          onClick={onOpenGoals}
+        >
+          Open Goals + Pipeline
+        </button>
+      </div>
       </div>
 
       <div className="client-card-grid">
@@ -387,7 +397,15 @@ function emailClient(client) {
                 <button
                   className="primary"
                   type="button"
-                  onClick={() => onOpenProfile(client.id)}
+                  onClick={() => {
+                    if (openProfileId === client.id) {
+                      setOpenProfileId(null)
+                      onOpenProfile(null)
+                    } else {
+                      setOpenProfileId(client.id)
+                      onOpenProfile(client.id)
+                    }
+                  }}
                 >
                   {openProfileId === client.id ? 'Close Profile' : 'Open Profile'}
                 </button>
@@ -398,10 +416,9 @@ function emailClient(client) {
                 <button type="button" onClick={() => emailClient(client)}>
                   Email
                 </button>
-                <button type="button" onClick={() => smsClient(client)}>
-                  SMS
+                <button type="button" onClick={() => MessageClient(client)}>
+                  Message
                 </button>
-
                 <button type="button" onClick={() => addEntry(client, 'notes')}>
                   Add Note
                 </button>
@@ -647,9 +664,21 @@ function resetWidgets() {
 
   const [events, setEvents] = useState(() => loadList('ra_events'))
   const [searches, setSearches] = useState(() => loadList('ra_searches'))
-  const [upcomingShowings, setUpcomingShowings] = useState(() => {
-    const saved = loadList('ra_upcoming_showings') 
-    return saved.length > 0 ? saved : loadList('ra_showing_orders') })
+  
+  const [upcomingShowings, setUpcomingShowings] = useState([])
+  useEffect(() => {
+  fetch('/api/upcoming-showings')
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error('Could not load upcoming showings.')
+      }
+
+      return response.json()
+    })
+    .then(setUpcomingShowings)
+    .catch((error) => window.alert(error.message))
+}, [])
+
   // Keep browser storage synchronized whenever a list changes. This is local to this browser.
   useEffect(() => localStorage.setItem('ra_events', JSON.stringify(events)), [events])
   useEffect(() => localStorage.setItem('ra_searches', JSON.stringify(searches)), [searches])
@@ -662,6 +691,9 @@ function resetWidgets() {
     ['upcoming-showings', 'Upcoming Showings'],
     ['calendar', 'Calendar'],
     ['clients', 'Clients'],
+    ['goals-pipeline', 'Goals + Pipeline'],
+    ['property-match', 'Property Match']
+
   ]
   
   const selectedProfileClient = clients.find(
@@ -714,26 +746,34 @@ function resetWidgets() {
         {/* Render exactly one screen while passing shared data and update functions to it. */}
         {selectedProfileClient ? (
           <ClientProfilePage
-            client={selectedProfileClient}
-            onBack={() => setProfileClientId(null)}
-            onUpdateStatus={(status) => {
-              setClients((current) =>
-                current.map((client) =>
-                  client.id === selectedProfileClient.id
-                    ? { ...client, status }
-                    : client
-                )
+          client={selectedProfileClient}
+          onBack={() => setProfileClientId(null)}
+          onOpenGoals={() => {
+            setProfileClientId(null)
+            setCurrentPage('goals-pipeline')
+          }}
+          onUpdateStatus={(status) => {
+            setClients((current) =>
+              current.map((client) =>
+                client.id === selectedProfileClient.id
+                  ? { ...client, status }
+                  : client
               )
-            }}
-          />
+            )
+          }}
+        />
         ): currentPage === 'resources' ? (
           <ResourcesPage onSaveSearch={(search) => setSearches((current) => [search, ...current])} />
+        ) :  currentPage === 'goals-pipeline' ? (
+          <GoalsAndPipeline clients={clients} />
+        ) : currentPage === 'property-match' ? (
+          <PropertyMatch onBack={() => setCurrentPage('dashboard')} />
         ) : currentPage === 'upcoming-showings' ? (
           <UpcomingShowingsPage clients={clients} upcomingShowings={upcomingShowings} setUpcomingShowings={setUpcomingShowings} />
         ) : currentPage === 'calendar' ? (
           <CalendarPage events={events} setEvents={setEvents} />
         ) : currentPage === 'clients' ? (
-          <ClientsPage clients={clients} setClients={setClients} onOpenProfile={setProfileClientId}/>
+          <ClientsPage clients={clients} setClients={setClients} onOpenProfile={setProfileClientId} onOpenGoals={() => setCurrentPage('goals-pipeline')}/>
         ) : (
          <>
         <DashboardPage

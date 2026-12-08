@@ -23,22 +23,35 @@ export default function UpcomingShowingsPage({
       .includes(searchText)
   )
 
-  function addOrder(event) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
+  async function addOrder(event) {
+  event.preventDefault()
 
-    const order = {
-      id: crypto.randomUUID(),
+  const form = new FormData(event.currentTarget)
+
+  const response = await fetch('/api/upcoming-showings', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      clientId: String(form.get('client') || ''),
       address: String(form.get('address') || '').trim(),
-      client: String(form.get('client') || '').trim(),
       date: String(form.get('date') || ''),
       time: String(form.get('time') || ''),
       notes: '',
-    }
+    }),
+  })
 
-    setUpcomingShowings((current) => [order, ...current])
-    event.currentTarget.reset()
+  const result = await response.json()
+
+  if (!response.ok) {
+    window.alert(result.error)
+    return
   }
+
+  setUpcomingShowings((current) => [result, ...current])
+  event.currentTarget.reset()
+}
 
   return (
     <section className="upcoming-showings-page">
@@ -55,9 +68,9 @@ export default function UpcomingShowingsPage({
           <select name="client" defaultValue="" required>
             <option value="">Select client</option>
             {clients.map((client) => (
-              <option key={client.id} value={client.name}>
-                {client.name}
-              </option>
+             <option key={client.id} value={client.id}>
+            {client.name}
+            </option>
             ))}
           </select>
         </label>

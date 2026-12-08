@@ -158,14 +158,23 @@
 
 .client-profile-actions .client-profile-primary,
 .client-profile-button-row .client-profile-primary {
-  border-color: #064e3b;
+  min-width: 150px;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  padding: 14px 22px;
   color: #fff;
   background: #064e3b;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(6, 78, 59, 0.18);
 }
 
 .client-profile-actions .client-profile-primary:hover,
 .client-profile-button-row .client-profile-primary:hover {
-  background: #003f2c;
+  background: #043d30;
+  transform: translateY(-1px);
 }
 
 .client-profile-actions .client-profile-copy {
@@ -498,4 +507,24 @@
     display: grid;
     grid-template-columns: 1fr;
   }
+}
+
+.client-profile-primary {
+  min-width: 150px;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  padding: 14px 22px;
+  margin-top: 14px;
+  color: #fff;
+  background: #064e3b;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(6, 78, 59, 0.18);
+}
+
+.client-profile-primary:hover {
+  background: #043d30;
+  transform: translateY(-1px);
 }
