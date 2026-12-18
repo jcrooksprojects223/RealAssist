@@ -22,9 +22,10 @@ const commandExamples = [
   'add reminder follow up with Maria',
 ]
 
-export default function AIQuickAssistant({ open, onClose, navigate }) {
+export default function AIQuickAssistant({ open, onClose, navigate, openProfile }) {
   const [listening, setListening] = useState(false)
   const [command, setCommand] = useState('')
+  const [options, setOptions] = useState([])
   const [result, setResult] = useState('')
   const recognitionRef = useRef(null)
 
@@ -95,61 +96,153 @@ export default function AIQuickAssistant({ open, onClose, navigate }) {
     recognitionRef.current?.stop()
   }
 
-  function runCommand() {
-    const text = command.trim()
+ async function runCommand() {
+  const text = command.trim()
 
-    if (!text) {
-      setResult('Say or type a command first.')
-      return
-    }
-
-    const lower = text.toLowerCase()
-
-    if (lower.includes('open clients') || lower.includes('go to clients')) {
-      navigate?.('clients')
-      setResult('Opening Clients.')
-      onClose()
-      return
-    }
-
-    if (lower.includes('open calendar') || lower.includes('go to calendar')) {
-      navigate?.('calendar')
-      setResult('Opening Calendar.')
-      onClose()
-      return
-    }
-
-    if (lower.includes('open resources')) {
-      navigate?.('resources')
-      setResult('Opening Resource Brain.')
-      onClose()
-      return
-    }
-
-    if (lower.includes('open upcoming') || lower.includes('open showing')) {
-      navigate?.('upcoming-showings')
-      setResult('Opening Upcoming Showings.')
-      onClose()
-      return
-    }
-
-    if (lower.startsWith('create task') || lower.startsWith('add task')) {
-      const title = text.replace(/create task|add task/gi, '').trim()
-      saveTask(title)
-      setResult(`Task saved: ${title}`)
-      return
-    }
-
-    if (lower.startsWith('add reminder')) {
-      const title = text.replace(/add reminder/gi, '').trim()
-      saveReminder(title)
-      setResult(`Reminder saved: ${title}`)
-      return
-    }
-
-    setResult(`Command received: ${text}`)
+  if (!text) {
+    setResult('Say or type a command first.')
+    return
   }
 
+  const lower = text
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  const searchText = text
+    .replace(/^(open|go to|show|find|take me to|search)\s*/i, '')
+    .replace(/['’]s profile$/i, '')
+    .trim()
+
+  const routes = [
+    [['client', 'clients'], 'clients'],
+    [['calendar', 'calender', 'schedule'], 'calendar'],
+    [['resource', 'resources', 'resource brain'], 'resources'],
+    [['upcoming showing', 'upcoming showings', 'showings'], 'upcoming-showings'],
+    [['goals', 'pipeline', 'goals pipeline'], 'goals-pipeline'],
+    [['property match', 'property search'], 'property-match'],
+    [['dashboard', 'home'], 'dashboard'],
+  ]
+
+  for (const [aliases, page] of routes) {
+    if (
+      (lower.startsWith('open') ||
+        lower.startsWith('go') ||
+        lower.startsWith('show') ||
+        lower.startsWith('take me')) &&
+      aliases.some((alias) => lower.includes(alias))
+    ) {
+      navigate?.(page)
+      setResult(`Opening ${page}.`)
+      onClose()
+      return
+    }
+  }
+
+  const response = await fetch('/api/clients')
+  if (!response.ok) {
+    setResult('Could not search clients.')
+    return
+  }
+
+  const clients = await response.json()
+
+  const clientMatches = clients.filter((client) =>
+    [
+      client.name,
+      client.phone,
+      client.email,
+      client.lender,
+      client.status,
+      client.nextFollowUp,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(searchText.toLowerCase()),
+  )
+
+  if (clientMatches.length === 1) {
+    openProfile?.(clientMatches[0].id)
+    setResult(`Opening ${clientMatches[0].name}'s profile.`)
+    onClose()
+    return
+  }
+
+  if (clientMatches.length > 1) {
+    setResult(
+      `Found ${clientMatches.length} client matches: ${clientMatches
+        .map((client) => client.name)
+        .join(', ')}`,
+    )
+    return
+  }
+
+  const pageMatches = Array.from(
+    document.querySelectorAll('button, a, h1, h2, h3, strong, p'),
+  ).filter((element) =>
+    element.textContent
+      ?.toLowerCase()
+      .includes(searchText.toLowerCase()),
+  )
+
+  if (pageMatches.length > 0) {
+    const clickableMatches = pageMatches
+      .filter(
+        (element) =>
+          element.tagName === 'BUTTON' ||
+          element.tagName === 'A',
+      )
+      .filter((element) =>
+        element.textContent?.trim(),
+      )
+      .slice(0, 8)
+
+    if (clickableMatches.length === 1) {
+      clickableMatches[0].click()
+      setResult(`Opening ${searchText}.`)
+      onClose()
+      return
+    }
+
+    if (clickableMatches.length > 1) {
+      setOptions(
+        clickableMatches.map((element) => ({
+          label: element.textContent.trim(),
+          action: () => element.click(),
+        })),
+      )
+
+      setResult(
+        `Found ${clickableMatches.length} matches. Choose one below.`,
+      )
+      return
+    }
+  }
+
+  const tasks = JSON.parse(localStorage.getItem('ra_tasks') || '[]')
+  const reminders = JSON.parse(
+    localStorage.getItem('ra_reminders') || '[]',
+  )
+  const savedRecords = [...tasks, ...reminders]
+
+  const savedMatches = savedRecords.filter((record) =>
+    record.title
+      ?.toLowerCase()
+      .includes(searchText.toLowerCase()),
+  )
+
+  if (savedMatches.length > 0) {
+    setResult(
+      `Found saved records: ${savedMatches
+        .map((record) => record.title)
+        .join(', ')}`,
+    )
+    return
+  }
+  setResult(`No match found for "${searchText}".`)
+}
   function saveTask(title) {
     const existing = JSON.parse(localStorage.getItem('ra_tasks') || '[]')
     localStorage.setItem(
@@ -232,10 +325,36 @@ export default function AIQuickAssistant({ open, onClose, navigate }) {
             value={command}
             placeholder="Try: create task call lender tomorrow"
             onChange={(event) => setCommand(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault()
+                runCommand()
+              }
+            }}
           />
 
           {result && (
             <p className="ai-assistant-result">{result}</p>
+          )}
+                    {result && (
+            <p className="ai-assistant-result">{result}</p>
+          )}
+
+          {options.length > 0 && (
+            <div className="ai-assistant-options">
+              {options.map((option, index) => (
+                <button
+                  type="button"
+                  key={`${option.label}-${index}`}
+                  onClick={() => {
+                    option.action()
+                    setOptions([])
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           )}
         </div>
 

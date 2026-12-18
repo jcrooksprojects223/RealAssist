@@ -356,9 +356,20 @@
   font-size: 14px;
 }
 
-.client-profile-field textarea {
-  min-height: 96px;
-  resize: vertical;
+.client-profile-note-field {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 100%;
+  
+}
+
+.client-profile-note-textarea {
+  width: 100%;
+  height: 100px;
+  min-height: 100px;
+  max-height: 100px;
+  box-sizing: border-box;
+  resize: none;
 }
 
 .client-profile-file-picker {
@@ -528,3 +539,15 @@
   background: #043d30;
   transform: translateY(-1px);
 }
+
+.client-profile-saved-records button {
+  width: fit-content;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-block;
+}
+

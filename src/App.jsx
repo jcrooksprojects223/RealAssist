@@ -167,7 +167,7 @@ const statusProgress = {
   Archived: 0,
 }
 
-function ClientsPage({ clients, setClients, onOpenProfile, onOpenGoals }) {
+function ClientsPage({ clients, setClients, onOpenProfile,onOpenProfileNote ,onOpenProfileTask, onOpenGoals }) {
   
   const blankClient = {
     name: '',
@@ -419,10 +419,11 @@ function emailClient(client) {
                 <button type="button" onClick={() => MessageClient(client)}>
                   Message
                 </button>
-                <button type="button" onClick={() => addEntry(client, 'notes')}>
-                  Add Note
-                </button>
-                <button type="button" onClick={() => addEntry(client, 'tasks')}>
+                <button
+                type="button" onClick={() => onOpenProfileNote(client.id)}>
+                Add Note
+                 </button>
+                <button type="button" onClick={() => onOpenProfileTask(client.id)}>
                   Add Task
                 </button>
               </div>
@@ -621,6 +622,7 @@ function App() {
   const [AIQuickAssistantOpen, setAIQuickAssistantOpen] = useState(false)
   const [additionalToolsOpen, setAdditionalToolsOpen] = useState(true)
   const [profileClientId, setProfileClientId] = useState(null)
+  const [profileInitialTab, setProfileInitialTab] = useState('Overview')
   const [hiddenWidgets, setHiddenWidgets] = useState(() => {
   try {
     return JSON.parse(localStorage.getItem("realAssistHiddenWidgets")) || []
@@ -747,6 +749,7 @@ function resetWidgets() {
         {selectedProfileClient ? (
           <ClientProfilePage
           client={selectedProfileClient}
+          initialTab={profileInitialTab}
           onBack={() => setProfileClientId(null)}
           onOpenGoals={() => {
             setProfileClientId(null)
@@ -773,10 +776,13 @@ function resetWidgets() {
         ) : currentPage === 'calendar' ? (
           <CalendarPage events={events} setEvents={setEvents} />
         ) : currentPage === 'clients' ? (
-          <ClientsPage clients={clients} setClients={setClients} onOpenProfile={setProfileClientId} onOpenGoals={() => setCurrentPage('goals-pipeline')}/>
+          <ClientsPage clients={clients} setClients={setClients} onOpenProfile={setProfileClientId} onOpenProfileNote={(clientId) => {setProfileInitialTab('Notes')
+           setProfileClientId(clientId)}}
+            onOpenProfileTask={(clientId) => {setProfileInitialTab('Tasks')
+            setProfileClientId(clientId)}}onOpenGoals={() => setCurrentPage('goals-pipeline')}/>
         ) : (
          <>
-        <DashboardPage
+          <DashboardPage
               clients={clients}
               searches={searches}
               events={events}
@@ -787,7 +793,11 @@ function resetWidgets() {
         <AIQuickAssistant
           open={AIQuickAssistantOpen}
           onClose={() => setAIQuickAssistantOpen(false)}
-          navigate={setCurrentPage}
+          navigate={(page) => {
+            setProfileClientId(null)
+            setProfileInitialTab('Overview')
+            setCurrentPage(page)
+          }}
         />
             <RealAssistOperatingSystem navigate={setCurrentPage} />
             
@@ -875,9 +885,19 @@ function resetWidgets() {
           strokeWidth={2.2} />
       </button>
 
-      <AIQuickAssistant
-        open={AIQuickAssistantOpen}
-        onClose={() => setAIQuickAssistantOpen(false)}/>
+     <AIQuickAssistant
+      open={AIQuickAssistantOpen}
+      onClose={() => setAIQuickAssistantOpen(false)}
+      navigate={(page) => {
+        setProfileClientId(null)
+        setProfileInitialTab('Overview')
+        setCurrentPage(page)
+      }}
+      openProfile={(clientId) => {
+        setProfileInitialTab('Overview')
+        setProfileClientId(clientId)
+      }}
+    />
     </div>
   )
 }
